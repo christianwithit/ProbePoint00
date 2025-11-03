@@ -1,0 +1,126 @@
+version: '3.8'
+
+# ProbePoint Demo Environment
+# This Docker Compose file sets up a test environment with various services
+# for demonstrating ProbePoint's scanning and security checking capabilities.
+#
+# IMPORTANT: This is for TESTING ONLY in isolated environments.
+# These containers intentionally have security issues for demonstration purposes.
+#
+# Usage:
+#   docker-compose -f docker-compose.demo.yml up -d
+#   probepoint scan 127.0.0.1 --ports 8080,8081,8082,8083,3306,5432
+#   docker-compose -f docker-compose.demo.yml down
+
+services:
+  # Nginx web server with missing security headers
+  nginx-demo:
+    image: nginx:alpine
+    container_name: probepoint-nginx-demo
+    ports:
+      - "8080:80"
+    volumes:
+      - ./demo-data/nginx/html:/usr/share/nginx/html:ro
+      - ./demo-data/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    networks:
+      - probepoint-demo
+    restart: unless-stopped
+
+  # Apache web server with different configuration
+  apache-demo:
+    image: httpd:alpine
+    container_name: probepoint-apache-demo
+    ports:
+      - "8081:80"
+    volumes:
+      - ./demo-data/apache/html:/usr/local/apache2/htdocs:ro
+    networks:
+      - probepoint-demo
+    restart: unless-stopped
+
+  # Simple Python HTTP server
+  python-http-demo:
+    image: python:3.11-alpine
+    container_name: probepoint-python-demo
+    ports:
+      - "8082:8000"
+    working_dir: /app
+    volumes:
+      - ./demo-data/python:/app:ro
+    command: python -m http.server 8000
+    networks:
+      - probepoint-demo
+    restart: unless-stopped
+
+  # MySQL database with default credentials (INSECURE - for testing only)
+  mysql-demo:
+    image: mysql:8.0
+    container_name: probepoint-mysql-demo
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: testdb
+      MYSQL_USER: admin
+      MYSQL_PASSWORD: admin
+    networks:
+      - probepoint-demo
+    restart: unless-stopped
+    command: --default-authentication-plugin=mysql_native_password
+
+  # PostgreSQL database
+  postgres-demo:
+    image: postgres:15-alpine
+    container_name: probepoint-postgres-demo
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_USER: postgres
+      POSTGRES_DB: testdb
+    networks:
+      - probepoint-demo
+    restart: unless-stopped
+
+  # FTP server with anonymous access (INSECURE - for testing only)
+  ftp-demo:
+    image: fauria/vsftpd
+    container_name: probepoint-ftp-demo
+    ports:
+      - "21:21"
+      - "21000-21010:21000-21010"
+    environment:
+      FTP_USER: ftpuser
+      FTP_PASS: ftppass
+      PASV_ADDRESS: 127.0.0.1
+      PASV_MIN_PORT: 21000
+      PASV_MAX_PORT: 21010
+    networks:
+      - probepoint-demo
+    restart: unless-stopped
+
+  # Vulnerable web application for SQLi testing
+  vulnerable-webapp:
+    image: vulnerables/web-dvwa
+    container_name: probepoint-dvwa-demo
+    ports:
+      - "8083:80"
+    environment:
+      MYSQL_HOSTNAME: mysql-demo
+      MYSQL_DATABASE: dvwa
+      MYSQL_USERNAME: root
+      MYSQL_PASSWORD: root
+    depends_on:
+      - mysql-demo
+    networks:
+      - probepoint-demo
+    restart: unless-stopped
+
+networks:
+  probepoint-demo:
+    driver: bridge
+    name: probepoint-demo-network
+
+volumes:
+  mysql-data:
+  postgres-data:

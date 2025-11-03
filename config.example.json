@@ -1,0 +1,97 @@
+{
+  "description": "ProbePoint Example Configuration",
+  "version": "0.1.0",
+  
+  "scanning": {
+    "default_ports": "1-1000",
+    "common_ports": "21,22,23,25,53,80,110,143,443,445,3306,3389,5432,5900,8080,8443",
+    "timeout_seconds": 3.0,
+    "max_concurrent_scans": 100
+  },
+  
+  "service_detection": {
+    "banner_timeout_seconds": 3.0,
+    "banner_max_bytes": 1024,
+    "enable_http_fingerprinting": true
+  },
+  
+  "plugins": {
+    "enabled": "all",
+    "disabled_plugins": [],
+    "plugin_timeout_seconds": 30.0,
+    
+    "http_headers": {
+      "enabled": true,
+      "required_headers": {
+        "X-Frame-Options": "medium",
+        "X-Content-Type-Options": "low",
+        "Content-Security-Policy": "medium",
+        "Strict-Transport-Security": "high",
+        "X-XSS-Protection": "low"
+      }
+    },
+    
+    "default_credentials": {
+      "enabled": true,
+      "max_attempts_per_service": 3,
+      "attempt_delay_seconds": 1.0,
+      "credentials": {
+        "ssh": [
+          ["admin", "admin"],
+          ["root", "root"],
+          ["admin", "password"]
+        ],
+        "ftp": [
+          ["anonymous", ""],
+          ["ftp", "ftp"]
+        ],
+        "mysql": [
+          ["root", ""],
+          ["root", "root"],
+          ["admin", "admin"]
+        ]
+      }
+    },
+    
+    "sqli_probe": {
+      "enabled": true,
+      "max_payloads_per_param": 5,
+      "request_timeout_seconds": 10.0
+    },
+    
+    "cve_check": {
+      "enabled": true,
+      "api_url": "https://services.nvd.nist.gov/rest/json/cves/2.0",
+      "cache_enabled": true,
+      "cache_ttl_hours": 24,
+      "max_cves_per_service": 10
+    }
+  },
+  
+  "discovery": {
+    "icmp_enabled": true,
+    "tcp_ping_ports": [80, 443, 22],
+    "timeout_seconds": 2.0,
+    "max_concurrent_pings": 50
+  },
+  
+  "reporting": {
+    "default_format": "json",
+    "output_directory": "output",
+    "include_metadata": true,
+    "timestamp_format": "%Y%m%d_%H%M%S"
+  },
+  
+  "logging": {
+    "level": "INFO",
+    "directory": "logs",
+    "max_file_size_mb": 10,
+    "backup_count": 5
+  },
+  
+  "safety": {
+    "require_legal_confirmation": true,
+    "localhost_bypass": true,
+    "display_warning": true
+  }
+}
